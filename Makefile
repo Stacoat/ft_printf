@@ -3,7 +3,7 @@ CC = cc
 CFLAGS = -Wall -Wextra -Werror
 LIBFT = libft/libft.a
 SRCS =		ft_printf.c \
-			test.c
+			utils.c
 
 OBJS =	$(SRCS:.c=.o)
 
@@ -28,13 +28,5 @@ fclean: clean
 		rm -f $(NAME)
 
 re: fclean all
-
-run:
-	@echo "Compilation:"
-	@make all --no-print-directory
-	@echo "\n\nRunning program..."
-	@cc test.c -L. -lftprintf
-	@echo 
-	@./a.out
 
 .PHONY: all clean fclean re

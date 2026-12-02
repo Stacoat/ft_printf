@@ -6,69 +6,65 @@
 /*   By: emmrober <emmrober@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 11:36:09 by emmrober          #+#    #+#             */
-/*   Updated: 2026/11/30 18:39:55 by emmrober         ###   ########.fr       */
+/*   Updated: 2026/12/02 15:49:37 by emmrober         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "ft_printf.h"
 
-static void	ft_putnbr_base(unsigned int	n, char *base)
+static int	which_args(const char *format, va_list *arg_ptr)
 {
-	int	lbase;
-	char	c;
-	
-	lbase = ft_strlen(base);
-	if (n / lbase > 0)
-		ft_putnbr_base(n / lbase, base);
-	c = base[n % lbase];
-	write(1, &c, 1);
-}
+	int	count;
 
-static void	which_args(const char *format, va_list *arg_ptr)
-{	
-	if (format[0] == 'c') //char
-		ft_putchar_fd(va_arg(*arg_ptr, int), 1);
-	if (format[0] == 's') //string
-		ft_putstr_fd(va_arg(*arg_ptr, char *), 1);
-	if (format[0] == 'd') //decimal
-		ft_putnbr_fd(va_arg(*arg_ptr, int), 1);
-	if (format[0] == 'i') //int
-		ft_putnbr_fd(va_arg(*arg_ptr, int), 1);
-	if (format[0] == 'u') //unsigned int
-		ft_putnbr_fd(va_arg(*arg_ptr, unsigned int), 1);
-	if (format[0] == 'p') //adresse * hexadecimal
-	{
-		ft_putstr_fd("0x", 1);
-		ft_putnbr_base(va_arg(*arg_ptr, int), "0123456789abcdef");
-	}
-	if (format[0] == 'x') //int hexadecimal lowercase
-		ft_putnbr_base(va_arg(*arg_ptr, int), "0123456789abcdef");
-	if (format[0] == 'X') //int hexadecimal uppercase
-		ft_putnbr_base(va_arg(*arg_ptr, int), "0123456789ABCDEF");
-	if (format[0] == '%') //%
-		ft_putchar_fd('%', 1);
+	count = 0;
+	if (format[0] == 'c')
+		return (c_putchar(va_arg(*arg_ptr, int)));
+	if (format[0] == 's')
+		return (c_putstr(va_arg(*arg_ptr, char *)));
+	if (format[0] == 'd')
+		c_putnbr(va_arg(*arg_ptr, int), &count);
+	if (format[0] == 'i')
+		c_putnbr(va_arg(*arg_ptr, int), &count);
+	if (format[0] == 'u')
+		c_unsgn_putnbr(va_arg(*arg_ptr, unsigned int), &count);
+	if (format[0] == 'p')
+		ft_putnbr_base(va_arg(*arg_ptr, unsigned long int), "0123456789abcdef",
+			&count, 1);
+	if (format[0] == 'x')
+		ft_putnbr_base(va_arg(*arg_ptr, unsigned long int), "0123456789abcdef",
+			&count, 0);
+	if (format[0] == 'X')
+		ft_putnbr_base(va_arg(*arg_ptr, unsigned long int), "0123456789ABCDEF",
+			&count, 0);
+	if (format[0] == '%')
+		return (c_putchar('%'));
+	return (count);
 }
 
 int	ft_printf(const char *format, ...)
 {
 	va_list	arg_ptr;
-	int	args;
-	int	i;
-	
+	int		args;
+	int		i;
+	int		count;
+
 	args = 0;
 	i = 0;
+	count = 0;
+	if (format == NULL)
+		return (-1);
 	va_start(arg_ptr, format);
 	while (format[i])
 	{
 		if (format[i] == '%')
-		{
-			i++;
-			which_args(&format[i], &arg_ptr);
-		}
+			count += which_args(&format[++i], &arg_ptr);
 		else
+		{
 			write(1, &format[i], 1);
+			count++;
+		}
 		i++;
 	}
 	va_end(arg_ptr);
-	return (i);
+	return (count);
 }
